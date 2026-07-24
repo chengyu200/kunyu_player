@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>熏听</title>
+  <style>
+    /* ===== 重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ===== 流光动态背景 ===== */
+    @keyframes aurora-shift {
+      0%   { background-position: 0% 50%; }
+      25%  { background-position: 60% 20%; }
+      50%  { background-position: 100% 50%; }
+      75%  { background-position: 40% 80%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes aurora-shift-fast {
+      0%   { background-position: 0% 50%; }
+      20%  { background-position: 70% 10%; }
+      40%  { background-position: 100% 60%; }
+      60%  { background-position: 30% 90%; }
+      80%  { background-position: 80% 30%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.8;  transform: scale(1);    }
+      50%       { opacity: 1.0;  transform: scale(1.12); }
+    }
+    @keyframes glow-pulse2 {
+      0%, 100% { opacity: 0.65; transform: scale(1.05) translate(0, 0); }
+      33%       { opacity: 1.0;  transform: scale(0.93) translate(6%, -4%); }
+      66%       { opacity: 0.8;  transform: scale(1.14) translate(-4%, 6%); }
+    }
+    @keyframes glow-drift {
+      0%   { transform: translate(0, 0)   scale(1);    opacity: 0.75; }
+      25%  { transform: translate(5%, -8%) scale(1.1);  opacity: 1.0; }
+      50%  { transform: translate(-4%, 6%) scale(0.93); opacity: 0.8; }
+      75%  { transform: translate(8%, 4%)  scale(1.07); opacity: 0.95; }
+      100% { transform: translate(0, 0)   scale(1);    opacity: 0.75; }
+    }
+
+    /* ===== 主题 CSS 变量 ===== */
+    /* 粉蓝主题（默认） */
+    :root {
+      --bg-base:   #e0d0f8;
+      --bg-body:   #d8c8f0;
+      --bg-grad:
+        radial-gradient(ellipse 80% 60% at 15% 35%, rgba(180,100,255,0.75) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 80% 15%, rgba(255,100,180,0.70) 0%, transparent 50%),
+        radial-gradient(ellipse 90% 60% at 55% 85%, rgba(80,160,255,0.65)  0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 75% 55%, rgba(255,160,60,0.50)  0%, transparent 50%),
+        #e0d0f8;
+      --glow1: rgba(255,60,180,0.65);
+      --glow2: rgba(80,100,255,0.62);
+      --glow3: rgba(255,180,40,0.55);
+      --text-color: #1a0a30;
+      --title-grad: linear-gradient(90deg, #7c10c0, #c030e0, #e040a0, #a020d0);
+      --sub-color:  rgba(60,10,80,0.6);
+      --header-bg: rgba(255,255,255,0.22);
+      --border-color: rgba(140,60,200,0.25);
+      /* 播放器面板 — 纯色变量（渐变直接写在规则里，通过主题选择器覆盖） */
+      --accent-c1:         #a020e0;
+      --accent-c2:         #f040b0;
+      --accent-solid:      #b020d8;
+      --accent-shadow:     rgba(180,20,240,0.65);
+      --panel-bg-left:     rgba(255,255,255,0.28);
+      --panel-bg-right:    rgba(255,255,255,0.18);
+      --panel-border:      rgba(160,80,255,0.20);
+      --progress-track:    rgba(160,80,255,0.20);
+      --queue-active-bg:   rgba(180,100,255,0.22);
+      --queue-hover-bg:    rgba(200,160,255,0.30);
+      --queue-active-bg2:  rgba(180,120,255,0.40);
+      --ctrl-btn-bg:       rgba(255,255,255,0.42);
+      --ctrl-btn-border:   rgba(160,60,255,0.25);
+      --ctrl-btn-color:    #5010a0;
+      --ctrl-btn-hover-bg: rgba(220,180,255,0.65);
+      --ctrl-btn-hover-color: #3a0880;
+      --ctrl-btn-hover-shadow: rgba(160,40,255,0.30);
+      --ctrl-btn-lg-c1:    #d030f8;
+      --ctrl-btn-lg-c2:    #7020c8;
+      --ctrl-btn-lg-shadow: rgba(180,20,240,0.50);
+      --queue-header-border: rgba(140,60,220,0.22);
+      --queue-title-color: #3a0870;
+      --queue-title-sub:   #7040a0;
+      --queue-text:        #1a0840;
+      --queue-text-sub:    #6040a0;
+      --queue-text-active: #6010a0;
+      --queue-idx-color:   #9060c0;
+      --queue-idx-active:  #7010c0;
+      --queue-icon-color:  #8010c0;
+      --queue-dur-color:   #8050b0;
+      --scrollbar-thumb:   rgba(140,40,220,0.35);
+      --ctrl-track-color:  #2a0850;
+      --ctrl-from-color:   #7040a0;
+      --ctrl-artist-color: #6030a0;
+      --time-color:        #6030a0;
+      --vol-label-color:   #5020a0;
+      --mode-label-color:  #6030a0;
+      --back-btn-bg:       rgba(255,255,255,0.45);
+      --back-btn-border:   rgba(160,60,240,0.35);
+      --back-btn-color:    #5010a0;
+      --back-btn-hover-bg: rgba(220,180,255,0.70);
+      --back-btn-hover-color: #3a0870;
+      --back-btn-hover-shadow: rgba(160,60,255,0.30);
+      --now-title-color:   #3a1060;
+      --now-artist-color:  #7040a0;
+      --now-btn-c1:        #e040ff;
+      --now-btn-c2:        #7020d0;
+      --now-btn-shadow:    rgba(180,40,240,0.50);
+      --now-dot-playing-bg: #b020e8;
+      --now-dot-playing-shadow: rgba(180,20,240,0.80);
+      --toast-bg:          #282848ee;
+    }
+    /* 黄橙主题（原 dark-green 键名保留，改为黄橙配色） */
+    [data-theme="dark-green"] {
+      --bg-base:   #1a1200;
+      --bg-body:   #1f1500;
+      --bg-grad:
+        radial-gradient(ellipse 80% 60% at 15% 35%, rgba(220,140,0,0.75)   0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 80% 15%, rgba(255,80,0,0.60)    0%, transparent 50%),
+        radial-gradient(ellipse 90% 60% at 55% 85%, rgba(180,100,0,0.75)   0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 75% 55%, rgba(255,200,0,0.35)   0%, transparent 50%),
+        #1a1200;
+      --glow1: rgba(255,160,0,0.65);
+      --glow2: rgba(220,80,0,0.55);
+      --glow3: rgba(255,210,0,0.45);
+      --text-color: #fff8e0;
+      --title-grad: linear-gradient(90deg, #ffb300, #ff6600, #ffdd00, #ff8800);
+      --sub-color:  rgba(255,220,140,0.65);
+      --header-bg: rgba(30,20,0,0.50);
+      --border-color: rgba(220,140,0,0.30);
+      /* 播放器面板 */
+      --accent-c1:         #ff8800;
+      --accent-c2:         #ffdd00;
+      --accent-solid:      #e07800;
+      --accent-shadow:     rgba(240,140,0,0.70);
+      --panel-bg-left:     rgba(30,20,0,0.60);
+      --panel-bg-right:    rgba(25,15,0,0.48);
+      --panel-border:      rgba(220,140,0,0.22);
+      --progress-track:    rgba(220,140,0,0.22);
+      --queue-active-bg:   rgba(220,140,0,0.22);
+      --queue-hover-bg:    rgba(255,180,0,0.16);
+      --queue-active-bg2:  rgba(220,140,0,0.38);
+      --ctrl-btn-bg:       rgba(40,28,0,0.60);
+      --ctrl-btn-border:   rgba(220,140,0,0.35);
+      --ctrl-btn-color:    #ffc040;
+      --ctrl-btn-hover-bg: rgba(80,50,0,0.75);
+      --ctrl-btn-hover-color: #ffe080;
+      --ctrl-btn-hover-shadow: rgba(220,140,0,0.40);
+      --ctrl-btn-lg-c1:    #ff9900;
+      --ctrl-btn-lg-c2:    #cc5500;
+      --ctrl-btn-lg-shadow: rgba(220,100,0,0.60);
+      --queue-header-border: rgba(200,120,0,0.28);
+      --queue-title-color: #ffe090;
+      --queue-title-sub:   #cc8800;
+      --queue-text:        #fff8e0;
+      --queue-text-sub:    #cc9940;
+      --queue-text-active: #ffcc44;
+      --queue-idx-color:   #aa7020;
+      --queue-idx-active:  #ffaa00;
+      --queue-icon-color:  #ffaa00;
+      --queue-dur-color:   #bb8830;
+      --scrollbar-thumb:   rgba(200,120,0,0.45);
+      --ctrl-track-color:  #fff8e0;
+      --ctrl-from-color:   #cc8800;
+      --ctrl-artist-color: #ddaa40;
+      --time-color:        #bb8830;
+      --vol-label-color:   #aa7020;
+      --mode-label-color:  #bb8830;
+      --back-btn-bg:       rgba(40,28,0,0.60);
+      --back-btn-border:   rgba(220,140,0,0.40);
+      --back-btn-color:    #ffc040;
+      --back-btn-hover-bg: rgba(80,50,0,0.80);
+      --back-btn-hover-color: #ffe080;
+      --back-btn-hover-shadow: rgba(220,140,0,0.40);
+      --now-title-color:   #fff8e0;
+      --now-artist-color:  #cc8800;
+      --now-btn-c1:        #ff9900;
+      --now-btn-c2:        #cc5500;
+      --now-btn-shadow:    rgba(220,120,0,0.60);
+      --now-dot-playing-bg: #ffaa00;
+      --now-dot-playing-shadow: rgba(220,140,0,0.85);
+      --toast-bg:          #1a1000ee;
+    }
+    /* 星空主题 */
+    [data-theme="starry"] {
+      --bg-base:   #05080f;
+      --bg-body:   #070b14;
+      --bg-grad:
+        radial-gradient(ellipse 80% 60% at 15% 35%, rgba(60,20,120,0.85)   0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 80% 15%, rgba(20,40,100,0.80)   0%, transparent 50%),
+        radial-gradient(ellipse 90% 60% at 55% 85%, rgba(80,10,80,0.70)    0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 75% 55%, rgba(0,80,160,0.45)    0%, transparent 50%),
+        #05080f;
+      --glow1: rgba(100,40,200,0.70);
+      --glow2: rgba(20,60,180,0.65);
+      --glow3: rgba(180,20,160,0.50);
+      --text-color: #d8e8ff;
+      --title-grad: linear-gradient(90deg, #a080ff, #60a0ff, #ff80d8, #8060ff);
+      --sub-color:  rgba(160,180,255,0.60);
+      --header-bg: rgba(10,15,40,0.55);
+      --border-color: rgba(100,80,200,0.30);
+      /* 播放器面板 */
+      --accent-c1:         #7040e0;
+      --accent-c2:         #40a0ff;
+      --accent-solid:      #5030c8;
+      --accent-shadow:     rgba(100,60,220,0.70);
+      --panel-bg-left:     rgba(10,15,40,0.65);
+      --panel-bg-right:    rgba(8,12,32,0.52);
+      --panel-border:      rgba(100,80,200,0.22);
+      --progress-track:    rgba(100,80,200,0.22);
+      --queue-active-bg:   rgba(80,60,180,0.28);
+      --queue-hover-bg:    rgba(100,80,200,0.20);
+      --queue-active-bg2:  rgba(80,60,180,0.45);
+      --ctrl-btn-bg:       rgba(15,20,55,0.65);
+      --ctrl-btn-border:   rgba(100,80,200,0.35);
+      --ctrl-btn-color:    #a090f0;
+      --ctrl-btn-hover-bg: rgba(40,40,120,0.75);
+      --ctrl-btn-hover-color: #c8b8ff;
+      --ctrl-btn-hover-shadow: rgba(100,80,200,0.45);
+      --ctrl-btn-lg-c1:    #8040f0;
+      --ctrl-btn-lg-c2:    #2060d0;
+      --ctrl-btn-lg-shadow: rgba(100,60,220,0.65);
+      --queue-header-border: rgba(80,60,180,0.28);
+      --queue-title-color: #c0b0ff;
+      --queue-title-sub:   #7868c0;
+      --queue-text:        #d8e8ff;
+      --queue-text-sub:    #7880b8;
+      --queue-text-active: #a090ff;
+      --queue-idx-color:   #5850a0;
+      --queue-idx-active:  #9080e0;
+      --queue-icon-color:  #9080e0;
+      --queue-dur-color:   #6860a8;
+      --scrollbar-thumb:   rgba(100,80,200,0.40);
+      --ctrl-track-color:  #d8e8ff;
+      --ctrl-from-color:   #7868c0;
+      --ctrl-artist-color: #8878c8;
+      --time-color:        #6860a8;
+      --vol-label-color:   #5850a0;
+      --mode-label-color:  #6860a8;
+      --back-btn-bg:       rgba(15,20,55,0.65);
+      --back-btn-border:   rgba(100,80,200,0.40);
+      --back-btn-color:    #a090f0;
+      --back-btn-hover-bg: rgba(40,40,120,0.80);
+      --back-btn-hover-color: #c8b8ff;
+      --back-btn-hover-shadow: rgba(100,80,200,0.45);
+      --now-title-color:   #d8e8ff;
+      --now-artist-color:  #7868c0;
+      --now-btn-c1:        #8040f0;
+      --now-btn-c2:        #2060d0;
+      --now-btn-shadow:    rgba(100,60,220,0.65);
+      --now-dot-playing-bg: #9060e0;
+      --now-dot-playing-shadow: rgba(120,60,240,0.85);
+      --toast-bg:          #05080fee;
+    }
+    /* 青绿主题 */
+    [data-theme="cyan-green"] {
+      --bg-base:   #d0f5f0;
+      --bg-body:   #c8f0ea;
+      --bg-grad:
+        radial-gradient(ellipse 80% 60% at 15% 35%, rgba(0,200,180,0.70)  0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 80% 15%, rgba(80,220,200,0.65) 0%, transparent 50%),
+        radial-gradient(ellipse 90% 60% at 55% 85%, rgba(0,160,140,0.60)  0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 75% 55%, rgba(100,255,220,0.45) 0%, transparent 50%),
+        #d0f5f0;
+      --glow1: rgba(0,220,200,0.60);
+      --glow2: rgba(0,180,160,0.55);
+      --glow3: rgba(80,255,230,0.45);
+      --text-color: #003830;
+      --title-grad: linear-gradient(90deg, #008870, #00c8a8, #20e8c0, #00a888);
+      --sub-color:  rgba(0,80,65,0.60);
+      --header-bg: rgba(255,255,255,0.28);
+      --border-color: rgba(0,160,140,0.25);
+      /* 播放器面板 */
+      --accent-c1:         #00a890;
+      --accent-c2:         #20e8c0;
+      --accent-solid:      #009880;
+      --accent-shadow:     rgba(0,180,160,0.65);
+      --panel-bg-left:     rgba(255,255,255,0.32);
+      --panel-bg-right:    rgba(255,255,255,0.22);
+      --panel-border:      rgba(0,180,160,0.20);
+      --progress-track:    rgba(0,160,140,0.20);
+      --queue-active-bg:   rgba(0,180,160,0.18);
+      --queue-hover-bg:    rgba(0,200,180,0.18);
+      --queue-active-bg2:  rgba(0,180,160,0.30);
+      --ctrl-btn-bg:       rgba(255,255,255,0.45);
+      --ctrl-btn-border:   rgba(0,180,160,0.30);
+      --ctrl-btn-color:    #006858;
+      --ctrl-btn-hover-bg: rgba(180,255,240,0.65);
+      --ctrl-btn-hover-color: #004840;
+      --ctrl-btn-hover-shadow: rgba(0,180,160,0.35);
+      --ctrl-btn-lg-c1:    #00c8a8;
+      --ctrl-btn-lg-c2:    #006858;
+      --ctrl-btn-lg-shadow: rgba(0,180,160,0.55);
+      --queue-header-border: rgba(0,160,140,0.22);
+      --queue-title-color: #004840;
+      --queue-title-sub:   #007060;
+      --queue-text:        #003830;
+      --queue-text-sub:    #006050;
+      --queue-text-active: #006858;
+      --queue-idx-color:   #508878;
+      --queue-idx-active:  #006858;
+      --queue-icon-color:  #007060;
+      --queue-dur-color:   #508070;
+      --scrollbar-thumb:   rgba(0,160,140,0.35);
+      --ctrl-track-color:  #003830;
+      --ctrl-from-color:   #007060;
+      --ctrl-artist-color: #006050;
+      --time-color:        #006050;
+      --vol-label-color:   #005848;
+      --mode-label-color:  #006050;
+      --back-btn-bg:       rgba(255,255,255,0.45);
+      --back-btn-border:   rgba(0,180,160,0.35);
+      --back-btn-color:    #006858;
+      --back-btn-hover-bg: rgba(180,255,240,0.70);
+      --back-btn-hover-color: #004840;
+      --back-btn-hover-shadow: rgba(0,180,160,0.30);
+      --now-title-color:   #003830;
+      --now-artist-color:  #007060;
+      --now-btn-c1:        #00c8a8;
+      --now-btn-c2:        #006858;
+      --now-btn-shadow:    rgba(0,180,160,0.55);
+      --now-dot-playing-bg: #009880;
+      --now-dot-playing-shadow: rgba(0,180,160,0.80);
+      --toast-bg:          #003830ee;
+    }
+    /* 雪天主题 */
+    [data-theme="snowy"] {
+      --bg-base:   #ddeeff;
+      --bg-body:   #d4e8f8;
+      --bg-grad:
+        radial-gradient(ellipse 90% 60% at 10% 20%, rgba(200,225,255,0.85) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 85% 10%, rgba(220,240,255,0.80) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 65% at 50% 90%, rgba(180,210,250,0.70) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(240,248,255,0.60) 0%, transparent 50%),
+        #d4e8f8;
+      --glow1: rgba(160,200,255,0.55);
+      --glow2: rgba(200,220,255,0.50);
+      --glow3: rgba(220,235,255,0.45);
+      --text-color: #1a2a40;
+      --title-grad: linear-gradient(90deg, #4488cc, #66aaee, #88ccff, #5599dd);
+      --sub-color:  rgba(30,60,100,0.55);
+      --header-bg: rgba(255,255,255,0.38);
+      --border-color: rgba(100,160,220,0.25);
+      /* 播放器面板 */
+      --accent-c1:         #3388cc;
+      --accent-c2:         #88ccff;
+      --accent-solid:      #2277bb;
+      --accent-shadow:     rgba(50,140,220,0.60);
+      --panel-bg-left:     rgba(255,255,255,0.42);
+      --panel-bg-right:    rgba(245,252,255,0.28);
+      --panel-border:      rgba(100,160,220,0.20);
+      --progress-track:    rgba(100,160,220,0.20);
+      --queue-active-bg:   rgba(120,180,240,0.20);
+      --queue-hover-bg:    rgba(160,200,255,0.22);
+      --queue-active-bg2:  rgba(100,170,230,0.32);
+      --ctrl-btn-bg:       rgba(255,255,255,0.50);
+      --ctrl-btn-border:   rgba(100,160,220,0.30);
+      --ctrl-btn-color:    #1a5588;
+      --ctrl-btn-hover-bg: rgba(200,228,255,0.68);
+      --ctrl-btn-hover-color: #0a3a66;
+      --ctrl-btn-hover-shadow: rgba(80,150,220,0.30);
+      --ctrl-btn-lg-c1:    #55aaee;
+      --ctrl-btn-lg-c2:    #1166aa;
+      --ctrl-btn-lg-shadow: rgba(50,140,220,0.55);
+      --queue-header-border: rgba(80,150,210,0.22);
+      --queue-title-color: #0a3a66;
+      --queue-title-sub:   #3a78aa;
+      --queue-text:        #1a2a40;
+      --queue-text-sub:    #3a6898;
+      --queue-text-active: #1a5588;
+      --queue-idx-color:   #6090b8;
+      --queue-idx-active:  #2277bb;
+      --queue-icon-color:  #3388cc;
+      --queue-dur-color:   #5580a8;
+      --scrollbar-thumb:   rgba(80,150,220,0.35);
+      --ctrl-track-color:  #1a2a40;
+      --ctrl-from-color:   #3a78aa;
+      --ctrl-artist-color: #3368a0;
+      --time-color:        #4470a0;
+      --vol-label-color:   #3060a0;
+      --mode-label-color:  #4470a0;
+      --back-btn-bg:       rgba(255,255,255,0.50);
+      --back-btn-border:   rgba(100,160,220,0.35);
+      --back-btn-color:    #1a5588;
+      --back-btn-hover-bg: rgba(200,228,255,0.72);
+      --back-btn-hover-color: #0a3a66;
+      --back-btn-hover-shadow: rgba(80,150,220,0.30);
+      --now-title-color:   #1a2a40;
+      --now-artist-color:  #3a78aa;
+      --now-btn-c1:        #55aaee;
+      --now-btn-c2:        #1166aa;
+      --now-btn-shadow:    rgba(50,140,220,0.55);
+      --now-dot-playing-bg: #2277bb;
+      --now-dot-playing-shadow: rgba(50,140,220,0.80);
+      --toast-bg:          #0a2040ee;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg-body);
+      color: var(--text-color);
+      font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background 0.6s ease;
+    }
+
+    /* 动态背景层（固定在最底层，两个视图共享） */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    /* 基础渐变底色 */
+    #bg-canvas::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: var(--bg-grad);
+      background-size: 300% 300%;
+      animation: aurora-shift-fast 9s ease-in-out infinite;
+      transition: background 0.6s ease;
+    }
+    /* 高光光斑1 */
+    #bg-canvas::after {
+      content: '';
+      position: absolute;
+      width: 60%; height: 60%;
+      top: -5%; left: 10%;
+      background: radial-gradient(ellipse, var(--glow1) 0%, transparent 65%);
+      filter: blur(55px);
+      animation: glow-pulse 5s ease-in-out infinite;
+    }
+    /* 高光光斑2 */
+    #bg-glow2 {
+      position: absolute;
+      width: 55%; height: 55%;
+      bottom: 0%; right: 5%;
+      background: radial-gradient(ellipse, var(--glow2) 0%, transparent 65%);
+      filter: blur(60px);
+      animation: glow-pulse2 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    /* 高光光斑3 */
+    #bg-glow3 {
+      position: absolute;
+      width: 40%; height: 45%;
+      top: 25%; right: 20%;
+      background: radial-gradient(ellipse, var(--glow3) 0%, transparent 60%);
+      filter: blur(45px);
+      animation: glow-drift 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* ===== 星空主题：星点层 ===== */
+    #bg-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    [data-theme="starry"] #bg-stars { opacity: 1; }
+    /* 每颗星星：绝对定位圆点，用 JS 动态生成 */
+    #bg-stars .star {
+      position: absolute;
+      border-radius: 50%;
+      animation: star-blink var(--dur, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    @keyframes star-blink {
+      0%   { opacity: var(--lo, 0.10); transform: scale(0.7); }
+      40%  { opacity: var(--mid, 0.55); transform: scale(1.0); }
+      70%  { opacity: var(--hi, 1.00); transform: scale(1.2); }
+      100% { opacity: var(--lo, 0.10); transform: scale(0.6); }
+    }
+
+    /* ===== 雪天主题：雪花飘落层 ===== */
+    #bg-snow {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      overflow: hidden;
+    }
+    [data-theme="snowy"] #bg-snow { opacity: 1; }
+
+    /* 用多个伪元素 + box-shadow 批量生成雪花点 */
+    #bg-snow::before,
+    #bg-snow::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+    }
+    /* 第一批雪花：60 个点，用 box-shadow 偏移分布 */
+    #bg-snow::before {
+      left: 5%;
+      box-shadow:
+        /* 列1 */
+         60px  120px 0 0 rgba(255,255,255,0.80),
+        120px  340px 0 0 rgba(255,255,255,0.72),
+        180px   80px 0 0 rgba(255,255,255,0.90),
+        240px  460px 0 0 rgba(255,255,255,0.68),
+        300px  200px 0 0 rgba(255,255,255,0.85),
+        360px  520px 0 0 rgba(255,255,255,0.75),
+        420px  150px 0 0 rgba(255,255,255,0.88),
+        480px  380px 0 0 rgba(255,255,255,0.70),
+        540px   50px 0 0 rgba(255,255,255,0.82),
+        600px  290px 0 0 rgba(255,255,255,0.78),
+        /* 列2 */
+         80px  600px 0 0 rgba(255,255,255,0.65),
+        160px  440px 0 0 rgba(255,255,255,0.80),
+        220px  700px 0 0 rgba(255,255,255,0.72),
+        280px  320px 0 0 rgba(255,255,255,0.88),
+        340px  650px 0 0 rgba(255,255,255,0.75),
+        400px  480px 0 0 rgba(255,255,255,0.82),
+        460px  730px 0 0 rgba(255,255,255,0.68),
+        520px  560px 0 0 rgba(255,255,255,0.90),
+        580px  410px 0 0 rgba(255,255,255,0.78),
+        640px  680px 0 0 rgba(255,255,255,0.70),
+        /* 列3 */
+        100px  800px 0 0 rgba(255,255,255,0.85),
+        200px  920px 0 0 rgba(255,255,255,0.72),
+        310px  850px 0 0 rgba(255,255,255,0.80),
+        390px  960px 0 0 rgba(255,255,255,0.68),
+        470px  880px 0 0 rgba(255,255,255,0.90),
+        550px  830px 0 0 rgba(255,255,255,0.75),
+        630px  900px 0 0 rgba(255,255,255,0.82),
+        700px  770px 0 0 rgba(255,255,255,0.78),
+        760px  640px 0 0 rgba(255,255,255,0.70),
+        820px  500px 0 0 rgba(255,255,255,0.88);
+      animation: snow-fall1 8s linear infinite;
+    }
+    /* 第二批雪花：略大一点，速度稍慢，错开节奏 */
+    #bg-snow::after {
+      left: 8%;
+      width: 6px; height: 6px;
+      background: rgba(255,255,255,0.70);
+      box-shadow:
+         40px   80px 0 0 rgba(255,255,255,0.65),
+        110px  260px 0 0 rgba(255,255,255,0.72),
+        190px  420px 0 0 rgba(255,255,255,0.60),
+        270px  180px 0 0 rgba(255,255,255,0.80),
+        350px  500px 0 0 rgba(255,255,255,0.68),
+        430px  340px 0 0 rgba(255,255,255,0.75),
+        510px  620px 0 0 rgba(255,255,255,0.70),
+        590px  160px 0 0 rgba(255,255,255,0.85),
+        670px  440px 0 0 rgba(255,255,255,0.72),
+        740px  280px 0 0 rgba(255,255,255,0.78),
+         90px  720px 0 0 rgba(255,255,255,0.65),
+        170px  860px 0 0 rgba(255,255,255,0.80),
+        250px  580px 0 0 rgba(255,255,255,0.68),
+        330px  740px 0 0 rgba(255,255,255,0.75),
+        410px  900px 0 0 rgba(255,255,255,0.72),
+        490px  680px 0 0 rgba(255,255,255,0.85),
+        570px  820px 0 0 rgba(255,255,255,0.70),
+        650px  560px 0 0 rgba(255,255,255,0.78),
+        720px  940px 0 0 rgba(255,255,255,0.65),
+        790px  380px 0 0 rgba(255,255,255,0.80);
+      animation: snow-fall2 12s linear infinite;
+      animation-delay: -4s;
+    }
+
+    @keyframes snow-fall1 {
+      0%   { transform: translateY(-10px) translateX(0); }
+      25%  { transform: translateY(25vh)  translateX(12px); }
+      50%  { transform: translateY(50vh)  translateX(-8px); }
+      75%  { transform: translateY(75vh)  translateX(15px); }
+      100% { transform: translateY(105vh) translateX(5px); }
+    }
+    @keyframes snow-fall2 {
+      0%   { transform: translateY(-10px) translateX(0); }
+      20%  { transform: translateY(20vh)  translateX(-10px); }
+      45%  { transform: translateY(45vh)  translateX(16px); }
+      70%  { transform: translateY(70vh)  translateX(-6px); }
+      100% { transform: translateY(105vh) translateX(10px); }
+    }
+
+    /* 两个视图都设透明，露出底层动画背景 */
+    #view-main,
+    #view-player { background: transparent !important; }
+
+    /* ======================================================
+       主界面（歌单页）—— 全屏
+    ====================================================== */
+    #view-main {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    /* 隐藏时向左滑出 */
+    #view-main.hidden {
+      opacity: 0;
+      transform: translateX(-40px);
+      pointer-events: none;
+    }
+
+    /* 顶栏 */
+    #main-header {
+      flex-shrink: 0;
+      height: 62px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    #main-title {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    #main-title-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      line-height: 1;
+      /* 流光渐变文字，跟随主题变量 */
+      background: var(--title-grad);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: title-shimmer 6s ease-in-out infinite;
+    }
+    @keyframes title-shimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    #main-title-sub {
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      line-height: 1;
+      color: var(--sub-color);
+    }
+    /* 顶栏右侧：当前播放信息 + 打开播放器按钮 */
+    #main-now {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #main-now-text {
+      text-align: right;
+      line-height: 1.3;
+    }
+    #main-now-title {
+      font-size: 13px;
+      color: var(--now-title-color);
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #main-now-artist {
+      font-size: 11px;
+      color: var(--now-artist-color);
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 打开播放器的迷你播放按钮 */
+    #btn-open-player {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--now-btn-c1), var(--now-btn-c2));
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 16px var(--now-btn-shadow);
+      transition: transform 0.1s, filter 0.15s;
+      flex-shrink: 0;
+    }
+    #btn-open-player:active { transform: scale(0.9); }
+    /* 状态指示点 */
+    #status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #333;
+      flex-shrink: 0;
+      transition: background 0.4s;
+    }
+    #status-dot.playing { background: var(--now-dot-playing-bg); box-shadow: 0 0 8px var(--now-dot-playing-shadow); }
+    #status-dot.error   { background: #e05050; }
+
+    /* 歌单列表区 */
+    #playlist-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 20px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+    #playlist-scroll::-webkit-scrollbar { width: 4px; }
+    #playlist-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 2px; }
+
+    #playlist-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-rows: auto;
+      gap: 10px;
+    }
+    /* 默认小卡片：1×1，黄金比例 */
+    .pl-item {
+      border-radius: 14px;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+      gap: 0;
+      aspect-ratio: 1 / 0.809;
+      transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: brightness(0.85);
+      background: transparent !important;
+    }
+    /* 大卡片：2×2格 */
+    .pl-item.big {
+      grid-column: span 2;
+      grid-row: span 2;
+      aspect-ratio: unset;
+      border-radius: 20px;
+      justify-content: flex-end;
+      padding-bottom: 22px;
+    }
+    .pl-item:hover  { transform: scale(1.04); filter: brightness(1.08); box-shadow: 0 6px 24px var(--ctrl-btn-hover-shadow); }
+    .pl-item:active { transform: scale(0.96); }
+    .pl-item.active {
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.75), 0 6px 20px var(--ctrl-btn-hover-shadow);
+      filter: brightness(1.06);
+    }
+    /* 隐藏不需要的元素 */
+    .pl-dot, .pl-arrow { display: none; }
+    /* 正在播放音符图标（右上角） */
+    .pl-playing-icon {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.92);
+      display: none;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .pl-item.active .pl-playing-icon { display: inline; }
+    /* 卡片大字 */
+    .pl-bigchar {
+      font-size: 42px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.30);
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -1px;
+      text-shadow: none;
+      pointer-events: none;
+      user-select: none;
+    }
+    .pl-item.big .pl-bigchar {
+      font-size: 52px;
+      margin-bottom: 10px;
+    }
+    .pl-name {
+      width: 100%;
+      padding: 0 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.93);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.3);
+    }
+    .pl-item.big .pl-name {
+      font-size: 22px;
+      font-weight: 700;
+      padding: 0 16px;
+    }
+    .pl-item.active .pl-name { color: #fff; font-weight: 700; }
+
+
+    /* ======================================================
+       播放器面板 —— 全屏覆盖，从右侧滑入
+    ====================================================== */
+    #view-player {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: row;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    #view-player.hidden {
+      opacity: 0;
+      transform: translateX(40px);
+      pointer-events: none;
+    }
+
+    /* 左侧：歌单队列面板 */
+    #player-cover-col {
+      width: 360px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px 16px 20px;
+      min-height: 0;
+      background: var(--panel-bg-left);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid var(--panel-border);
+      transition: width 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+    }
+    /* 歌单名标题行：返回按钮 + 标题文字 */
+    #queue-pl-name {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid var(--queue-header-border);
+      margin-bottom: 6px;
+    }
+    #queue-pl-name-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--queue-title-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.5px;
+    }
+    #queue-pl-name span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--queue-title-sub);
+      margin-left: 6px;
+      letter-spacing: 0;
+    }
+    /* 左侧返回按钮（精简版） */
+    #btn-back-left {
+      flex-shrink: 0;
+      background: var(--back-btn-bg);
+      border: 1px solid var(--back-btn-border);
+      border-radius: 16px;
+      color: var(--back-btn-color);
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    #btn-back-left:hover  { background: var(--back-btn-hover-bg); color: var(--back-btn-hover-color); box-shadow: 0 0 10px var(--back-btn-hover-shadow); }
+    #btn-back-left:active { transform: scale(0.93); }
+    /* 队列滚动区 */
+    #queue-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+    #queue-list::-webkit-scrollbar { width: 3px; }
+    #queue-list::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 2px; }
+    /* 队列条目 */
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      min-width: 0;
+    }
+    .queue-item:hover { background: var(--queue-hover-bg); }
+    .queue-item:active { background: var(--queue-active-bg2); }
+    .queue-item.active {
+      background: var(--queue-active-bg);
+      cursor: default;
+      pointer-events: none;
+    }
+    .queue-idx {
+      flex-shrink: 0;
+      width: 22px;
+      text-align: right;
+      font-size: 11px;
+      color: var(--queue-idx-color);
+    }
+    .queue-item.active .queue-idx { color: var(--queue-idx-active); }
+    .queue-playing-icon {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--queue-icon-color);
+      display: none;
+    }
+    .queue-item.active .queue-playing-icon { display: inline; }
+    .queue-item.active .queue-idx-num      { display: none; }
+    .queue-info { flex: 1; min-width: 0; }
+    .queue-title {
+      font-size: 13px;
+      color: var(--queue-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .queue-item.active .queue-title { color: var(--queue-text-active); font-weight: 600; }
+    .queue-artist {
+      font-size: 11px;
+      color: var(--queue-text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .queue-dur {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--queue-dur-color);
+    }
+
+    /* 右侧：控制区 */
+    #player-ctrl-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px 16px 12px;
+      background: var(--panel-bg-right);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .ctrl-spacer { flex: 1; }
+
+    /* 顶部栏：曲名 + 音量条 */
+    #ctrl-top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    /* 顶部栏曲名：最多22字，超出省略，自动占满剩余空间 */
+    #ctrl-track-title {
+      flex: 1;
+      min-width: 0;
+      max-width: 22em;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ctrl-track-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #ctrl-track-from {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ctrl-from-color);
+      opacity: 0.85;
+    }
+    #ctrl-top-bar #volume-section {
+      flex-shrink: 0;      /* 不拉伸，固定宽度右对齐 */
+      width: 220px;
+      margin-bottom: 0;
+    }
+
+    /* 艺术家/歌单名 副标题行 */
+    #track-artist-line {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--ctrl-artist-color);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 进度条 */
+    #progress-section { flex-shrink: 0; margin-bottom: 8px; }
+    #progress-bar-wrap {
+      position: relative;
+      height: 6px;
+      background: var(--progress-track);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-c1), var(--accent-c2));
+      border-radius: 3px;
+      width: 0%;
+      transition: width 1s linear;
+      pointer-events: none;
+    }
+    #progress-thumb {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px; height: 12px;
+      background: var(--accent-solid);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-shadow);
+      left: 0%;
+      transition: left 1s linear;
+      pointer-events: none;
+    }
+    #time-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--time-color);
+    }
+
+    /* 音量 */
+    #volume-section {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px; /* 独立使用时的间距，顶部栏内由父级覆盖为 0 */
+    }
+    #volume-section .vol-icon { font-size: 15px; flex-shrink: 0; }
+    #vol-bar-wrap {
+      flex: 1;
+      height: 5px;
+      background: var(--progress-track);
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+    #vol-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-c1), var(--accent-c2));
+      border-radius: 3px;
+      width: 50%;
+      pointer-events: none;
+    }
+    #vol-label {
+      font-size: 12px;
+      color: var(--vol-label-color);
+      width: 34px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* 控制按钮 */
+    #controls {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      background: var(--ctrl-btn-bg);
+      border: 1px solid var(--ctrl-btn-border);
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--ctrl-btn-color);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.1s, color 0.15s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+    .ctrl-btn:active { transform: scale(0.88); }
+    .ctrl-btn.sm { width: 46px; height: 46px; font-size: 19px; }
+    .ctrl-btn.lg {
+      width: 62px; height: 62px;
+      font-size: 24px;
+      border: none;
+      background: linear-gradient(135deg, var(--ctrl-btn-lg-c1), var(--ctrl-btn-lg-c2));
+      color: #fff;
+      box-shadow: 0 4px 20px var(--ctrl-btn-lg-shadow);
+    }
+    .ctrl-btn.active { color: var(--queue-icon-color); }
+    .ctrl-btn:hover:not(.lg) { background: var(--ctrl-btn-hover-bg); color: var(--ctrl-btn-hover-color); box-shadow: 0 0 12px var(--ctrl-btn-hover-shadow); }
+    .ctrl-btn.lg:hover { filter: brightness(1.12); }
+
+    /* 播放模式三合一按钮 */
+    #btn-playmode {
+      position: relative;
+    }
+    #btn-playmode .mode-label {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: var(--mode-label-color);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #btn-playmode.mode-single { color: #209060; }
+    #btn-playmode.mode-list   { color: #1060c0; }
+    #btn-playmode.mode-random { color: #ffa040; }
+
+    /* ===== 收起/展开列表 ===== */
+    #player-cover-col.collapsed {
+      width: 0 !important;
+      opacity: 0;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    /* 展开状态下：隐藏右侧歌单名副标题行，进度条/按钮 90% 宽居中 */
+    #track-artist-line { display: none; }
+    #progress-section {
+      width: 90%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #controls {
+      width: 90%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* 收起状态下：顶栏音量靠右、进度条/按钮区居中限宽 */
+    #player-cover-col.collapsed ~ #player-ctrl-col #ctrl-top-bar {
+      justify-content: flex-end;
+    }
+    #player-cover-col.collapsed ~ #player-ctrl-col #ctrl-top-bar #ctrl-track-title {
+      flex: 0 1 auto;   /* 不再撑满，仅占内容宽度 */
+      margin-right: auto;
+    }
+    #player-cover-col.collapsed ~ #player-ctrl-col #progress-section {
+      width: 80%;
+    }
+    #player-cover-col.collapsed ~ #player-ctrl-col #controls {
+      width: 70%;
+    }
+    /* 收起状态下右侧顶部的「返回列表」按钮 */
+    #btn-show-queue {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      background: var(--back-btn-bg);
+      border: 1px solid var(--back-btn-border);
+      border-radius: 16px;
+      color: var(--back-btn-color);
+      font-size: 12px;
+      padding: 4px 12px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    #btn-show-queue:hover { background: var(--back-btn-hover-bg); color: var(--back-btn-hover-color); box-shadow: 0 0 10px var(--back-btn-hover-shadow); }
+    #btn-show-queue:active { transform: scale(0.93); }
+    #player-cover-col.collapsed ~ #player-ctrl-col #btn-show-queue { display: flex; }
+
+    /* ===== Toast ===== */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--toast-bg);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 16px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 9999;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 主题切换圆点 ===== */
+    #theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: 10px;
+    }
+    .theme-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.5);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+    .theme-dot:hover { transform: scale(1.25); }
+    .theme-dot.active {
+      border-color: rgba(255,255,255,0.95);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+      transform: scale(1.15);
+    }
+    .theme-dot[data-theme="pink-blue"]   { background: linear-gradient(135deg, #c084fc, #ec4899); }
+    .theme-dot[data-theme="dark-green"]  { background: linear-gradient(135deg, #ffb300, #ff5500); }
+    .theme-dot[data-theme="cyan-green"]  { background: linear-gradient(135deg, #00c8a8, #80ffe8); }
+    .theme-dot[data-theme="starry"]      { background: linear-gradient(135deg, #7040e0, #1040a0); }
+    .theme-dot[data-theme="snowy"]       { background: linear-gradient(135deg, #88ccff, #3388cc); }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 流光背景层 ==================== -->
+<div id="bg-canvas">
+  <div id="bg-glow2"></div>
+  <div id="bg-glow3"></div>
+</div>
+
+<!-- ==================== 星点层（fixed 最顶层，两个视图共享）==================== -->
+<div id="bg-stars"></div>
+
+<!-- ==================== 雪花飘落层（fixed 最顶层，两个视图共享）==================== -->
+<div id="bg-snow"></div>
+
+<!-- ==================== 主界面（歌单页）==================== -->
+<div id="view-main">
+  <div id="main-header">
+    <div style="display:flex;align-items:center;gap:0">
+        <div id="main-title">
+          <span id="main-title-name">🎵 熏听</span>
+          <span id="main-title-sub"></span>
+        </div>
+        <div id="theme-dots">
+          <div class="theme-dot active" data-theme="pink-blue"  title="粉蓝主题"></div>
+          <div class="theme-dot"        data-theme="dark-green" title="黄橙主题"></div>
+          <div class="theme-dot"        data-theme="cyan-green" title="青绿主题"></div>
+          <div class="theme-dot"        data-theme="starry"     title="星空主题"></div>
+          <div class="theme-dot"        data-theme="snowy"      title="雪天主题"></div>
+        </div>
+      </div>
+    <div id="main-now">
+      <div id="main-now-text">
+        <div id="main-now-title">未在播放</div>
+        <div id="main-now-artist">—</div>
+      </div>
+      <div id="status-dot"></div>
+      <button id="btn-open-player" onclick="openPlayer()" title="打开播放器">▶</button>
+    </div>
+  </div>
+
+  <div id="playlist-scroll">
+    <div id="playlist-grid">
+      <div style="color:#334;font-size:13px;grid-column:1/-1;padding:8px 0">加载中…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 播放器面板 ==================== -->
+<div id="view-player" class="hidden">
+
+  <!-- 左：歌单队列 -->
+  <div id="player-cover-col">
+    <div id="queue-pl-name">
+      <button id="btn-back-left" onclick="closePlayer()" title="返回首页">🏠</button>
+      <span id="queue-pl-name-text">—</span><span id="queue-count"></span>
+    </div>
+    <div id="queue-list"><div style="color:#334;font-size:12px;padding:8px">加载中…</div></div>
+  </div>
+
+  <!-- 右：控制 -->
+  <div id="player-ctrl-col">
+    <div id="ctrl-top-bar">
+      <button id="btn-show-queue" onclick="closePlayer()" title="返回首页">🏠</button>
+      <div id="ctrl-track-title">未在播放</div>
+      <div id="volume-section">
+        <span class="vol-icon">🔈</span>
+        <div id="vol-bar-wrap"><div id="vol-fill"></div></div>
+        <span class="vol-icon">🔊</span>
+        <div id="vol-label">50%</div>
+      </div>
+    </div>
+
+    <div id="track-artist-line">—</div>
+
+    <div class="ctrl-spacer"></div>
+
+    <div id="progress-section">
+      <div id="progress-bar-wrap">
+        <div id="progress-fill"></div>
+        <div id="progress-thumb"></div>
+      </div>
+      <div id="time-row">
+        <span id="time-current">0:00</span>
+        <span id="time-total">0:00</span>
+      </div>
+    </div>
+
+    <div id="controls">
+      <button class="ctrl-btn sm" id="btn-playmode" onclick="cyclePlayMode()" title="播放模式">
+        🔂
+        <span class="mode-label">单曲</span>
+      </button>
+      <button class="ctrl-btn sm" id="btn-prev" onclick="sendCmd('prev')" title="上一首">⏮</button>
+      <button class="ctrl-btn lg" id="btn-play" onclick="togglePlay()"   title="播放/暂停">▶</button>
+      <button class="ctrl-btn sm" id="btn-next" onclick="sendCmd('next')" title="下一首">⏭</button>
+      <button class="ctrl-btn sm" id="btn-collapse-queue" onclick="toggleQueuePanel()" title="收起列表">⊟</button>
+    </div>
+
+    <div class="ctrl-spacer"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== 星空：动态生成星星 =====
+(function initStars() {
+  const container = document.getElementById('bg-stars');
+  if (!container) return;
+
+  // 星星颜色池：白、淡紫、冰蓝、暖黄
+  const colors = [
+    'rgba(255,255,255,VAL)',
+    'rgba(210,190,255,VAL)',
+    'rgba(170,210,255,VAL)',
+    'rgba(255,245,200,VAL)',
+  ];
+
+  const STAR_COUNT = 90;
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+
+    // 随机位置
+    const x = (Math.random() * 100).toFixed(2);
+    const y = (Math.random() * 100).toFixed(2);
+
+    // 随机大小：1~3.5px，少数亮星较大
+    const isBright = Math.random() < 0.18;
+    const size = isBright
+      ? (2.5 + Math.random() * 1.2).toFixed(1)
+      : (0.8 + Math.random() * 1.6).toFixed(1);
+
+    // 随机颜色
+    const colorTpl = colors[Math.floor(Math.random() * colors.length)];
+    const baseOpacity = isBright ? (0.75 + Math.random() * 0.25).toFixed(2)
+                                 : (0.45 + Math.random() * 0.40).toFixed(2);
+    const color = colorTpl.replace('VAL', baseOpacity);
+
+    // 闪烁参数：亮星慢一点，暗星快一点
+    const dur  = isBright
+      ? (3.5 + Math.random() * 4.0).toFixed(1)   // 3.5s ~ 7.5s
+      : (1.5 + Math.random() * 2.5).toFixed(1);   // 1.5s ~ 4.0s
+    const delay = (Math.random() * 8).toFixed(2);  // 0 ~ 8s
+
+    // lo/mid/hi 控制每颗星自己的亮暗范围
+    const lo  = (Math.random() * 0.08).toFixed(2);                    // 几乎灭
+    const hi  = isBright ? '1.00' : (0.65 + Math.random() * 0.35).toFixed(2);
+    const mid = ((parseFloat(lo) + parseFloat(hi)) / 2).toFixed(2);
+
+    // 发光：亮星加一点 box-shadow
+    const glow = isBright
+      ? `box-shadow: 0 0 ${(2 + Math.random()*3).toFixed(0)}px 1px ${color.replace(/[\d.]+\)$/, '0.7)')};`
+      : '';
+
+    s.style.cssText = `
+      left: ${x}%; top: ${y}%;
+      width: ${size}px; height: ${size}px;
+      background: ${color};
+      --dur: ${dur}s; --delay: ${delay}s;
+      --lo: ${lo}; --mid: ${mid}; --hi: ${hi};
+      ${glow}
+    `;
+
+    frag.appendChild(s);
+  }
+
+  container.appendChild(frag);
+})();
+
+// ===== 主题切换 =====
+(function initTheme() {
+  const LS_THEME = 'kunyu_theme';
+  const THEMES = {
+    'pink-blue':   null,           // 默认，不设 data-theme
+    'dark-green':  'dark-green',
+    'cyan-green':  'cyan-green',
+    'starry':      'starry',
+    'snowy':       'snowy',
+  };
+
+  function applyTheme(name) {
+    const val = THEMES[name];
+    if (val) {
+      document.documentElement.setAttribute('data-theme', val);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    // 更新圆点 active 状态
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.theme === name);
+    });
+    try { localStorage.setItem(LS_THEME, name); } catch(e) {}
+  }
+
+  // 页面加载时恢复上次主题
+  const saved = (() => { try { return localStorage.getItem(LS_THEME); } catch(e) { return null; } })();
+  if (saved && THEMES.hasOwnProperty(saved)) applyTheme(saved);
+
+  // 绑定点击事件
+  document.addEventListener('click', e => {
+    const dot = e.target.closest('.theme-dot');
+    if (!dot) return;
+    applyTheme(dot.dataset.theme);
+  });
+})();
+
+// ===== 首页标题副行：日期 + 问候 + 随机格言 =====
+(function initTitleSub() {
+  const QUOTES = [
+    '生命不息，奋斗不止。——卡莱尔',
+    '天才是百分之一的灵感加上百分之九十九的汗水。——爱迪生',
+    '路漫漫其修远兮，吾将上下而求索。——屈原',
+    '不积跬步，无以至千里；不积小流，无以成江海。——荀子',
+    '成功是留给有准备的人的。——巴斯德',
+    '书籍是人类进步的阶梯。——高尔基',
+    '宝剑锋从磨砺出，梅花香自苦寒来。',
+    '只有登上山顶，才能看到那边的风光。——培根',
+    '志当存高远。——诸葛亮',
+    '没有比人更高的山，没有比脚更长的路。',
+    '千里之行，始于足下。——老子',
+    '失败是成功之母。——爱因斯坦',
+    '读书破万卷，下笔如有神。——杜甫',
+    '坚持就是胜利。——丘吉尔',
+    '学而不思则罔，思而不学则殆。——孔子',
+  ];
+  const WEEKS = ['日', '一', '二', '三', '四', '五', '六'];
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const day   = now.getDate();
+  const week  = WEEKS[now.getDay()];
+  const hour  = now.getHours();
+  const greet = hour < 6 ? '深夜好' : hour < 11 ? '早上好' : hour < 13 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+  const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  const subEl = document.getElementById('main-title-sub');
+  if (subEl) subEl.textContent = `${month}月${day}日 周${week} · ${greet} · ${quote}`;
+})();
+
+// ===== LocalStorage 缓存 =====
+const LS_PLAYLIST = 'kunyu_playlist_name';
+const LS_PLAYMODE = 'kunyu_play_mode';
+
+function lsSavePlaylist(name) {
+  try { localStorage.setItem(LS_PLAYLIST, name); } catch(e) {}
+}
+function lsSaveMode(idx) {
+  try { localStorage.setItem(LS_PLAYMODE, String(idx)); } catch(e) {}
+}
+function lsLoadPlaylist() {
+  try { return localStorage.getItem(LS_PLAYLIST) || ''; } catch(e) { return ''; }
+}
+function lsLoadMode() {
+  try {
+    const v = localStorage.getItem(LS_PLAYMODE);
+    if (v === null) return 0;
+    const n = parseInt(v, 10);
+    return (n >= 0 && n < 3) ? n : 0;
+  } catch(e) { return 0; }
+}
+
+// ===== 状态 =====
+let state = {};
+let playlists = [];
+let seekOffset = 0;
+let seekFetchAt = 0;
+let seekPendingUntil = 0;   // seek 发出后的静默窗口，期间忽略服务端 seek 回写
+let currentPlaylistName = lsLoadPlaylist(); // 优先从缓存恢复
+let queueData = [];                         // 当前播放队列
+let queueUserScrollAt = 0;  // 用户最后一次手动滚动队列列表的时间戳
+const QUEUE_SCROLL_IDLE = 4000; // 手动滚动后多少毫秒内不自动定位（ms）
+
+// ===== 播放模式：0=单曲循环 1=列表循环 2=随机 =====
+// 顺序：单曲 → 列表 → 随机 → 单曲 …
+const PLAY_MODES = [
+  { key: 'single', icon: '🔂', label: '单曲', repeat: true,  single: true,  random: false },
+  { key: 'list',   icon: '🔁', label: '列表', repeat: true,  single: false, random: false },
+  { key: 'random', icon: '🔀', label: '随机', repeat: false, single: false, random: true  },
+];
+let playModeIdx = 0;           // 默认单曲循环
+let playModeFrozenUntil = 0;   // 切换后冻结期，期间不让 fetchState 覆盖模式
+let lastKnownPosition = -1;    // 上一次已知的队列 position，用于前端单曲循环检测
+let manualJumpUntil = 0;       // 手动点击队列曲目后的冻结期，期间禁止单曲循环守护回跳
+
+function applyPlayMode(idx, silent = false) {
+  playModeIdx = ((idx % PLAY_MODES.length) + PLAY_MODES.length) % PLAY_MODES.length;
+  const m = PLAY_MODES[playModeIdx];
+  const btn = document.getElementById('btn-playmode');
+  // 直接重建内容，避免 textContent 清掉子节点后再 querySelector 的时序问题
+  btn.className = `ctrl-btn sm mode-${m.key}`;
+  btn.innerHTML = `${m.icon}<span class="mode-label">${m.label}</span>`;
+  if (!silent) {
+    lsSaveMode(playModeIdx); // 用户主动切换时持久化
+    showToast({
+      single: '🔂 单曲循环',
+      list:   '🔁 列表循环',
+      random: '🔀 随机播放',
+    }[m.key]);
+  }
+}
+
+async function cyclePlayMode() {
+  const next = (playModeIdx + 1) % PLAY_MODES.length;
+  const m = PLAY_MODES[next];
+  applyPlayMode(next);
+  playModeFrozenUntil = Date.now() + 3000;
+  // 单曲循环由前端控制，不依赖 repeatSingle；其他模式下让 Volumio 接管
+  if (m.key === 'single') {
+    // 关掉 Volumio 的自动切换（repeat off），由前端自己重播
+    await Promise.all([
+      fetch('/api/cmd/random?value=false'),
+      fetch('/api/cmd/repeat?value=false'),
+    ]);
+  } else {
+    await Promise.all([
+      fetch(`/api/cmd/random?value=${m.random ? 'true' : 'false'}`),
+      fetch(`/api/cmd/repeat?value=${m.repeat ? 'true' : 'false'}`),
+    ]);
+  }
+}
+
+// 根据 Volumio 状态推断当前播放模式
+function detectPlayMode(data) {
+  const r   = !!data.repeat;
+  const rs  = !!data.repeatSingle;
+  const rnd = !!data.random;
+  if (rnd) return 2;               // 随机（优先判断，最明确）
+  if (r && rs) return 0;           // 单曲循环
+  if (r && !rs) return 1;          // 列表循环
+  return playModeIdx;              // 无法判断时保持当前值，不乱跳
+}
+
+// 前端单曲循环守护：检测到曲目 position 发生跳变时，主动把 Volumio 播回原曲
+function guardSingleRepeat(data) {
+  if (playModeIdx !== 0) {
+    // 非单曲循环模式，只更新记录
+    lastKnownPosition = Number(data.position ?? -1);
+    return;
+  }
+  // 模式切换冻结期 或 手动跳曲冻结期内，只更新记录，不触发回跳
+  if (Date.now() <= playModeFrozenUntil || Date.now() <= manualJumpUntil) {
+    lastKnownPosition = Number(data.position ?? -1);
+    return;
+  }
+  const curPos = Number(data.position ?? -1);
+  if (lastKnownPosition >= 0 && curPos !== lastKnownPosition) {
+    // 检测到曲目自然切换（非用户手动），立刻跳回原曲重播
+    const backTo = lastKnownPosition;
+    playModeFrozenUntil = Date.now() + 4000; // 冻结 4 秒，避免重播触发再次守护
+    fetch(`/api/cmd/play?N=${backTo}`);
+    // lastKnownPosition 保持不变（仍是我们要循环的那首）
+    return;
+  }
+  lastKnownPosition = curPos;
+}
+
+// ===== 歌单颜色生成 =====
+// 为每个歌单名生成一个稳定的低饱和度深色
+function playlistColor(name) {
+  // 简单哈希
+  let h = 0;
+  for (let i = 0; i < name.length; i++) {
+    h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  // 色相均匀分布，饱和度低，亮度适中
+  const hue = h % 360;
+  const sat = 18 + (h % 14);   // 18~31%，低饱和
+  const lit = 22 + (h % 10);   // 22~31%，暗调
+  return `hsl(${hue}, ${sat}%, ${lit}%)`;
+}
+// 高亮色（用于文字阴影/装饰）
+function playlistAccent(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  const hue = h % 360;
+  return `hsl(${hue}, 45%, 55%)`;
+}
+
+// ===== 视图切换 =====
+function openPlayer() {
+  document.getElementById('view-main').classList.add('hidden');
+  document.getElementById('view-player').classList.remove('hidden');
+}
+function closePlayer() {
+  // 返回歌单页时，顺带把左侧队列面板恢复展开状态（避免下次进播放器仍是收起）
+  const col = document.getElementById('player-cover-col');
+  const btnCollapse = document.getElementById('btn-collapse-queue');
+  if (col.classList.contains('collapsed')) {
+    col.classList.remove('collapsed');
+    btnCollapse.textContent = '⊟';
+    btnCollapse.title = '收起列表';
+  }
+  document.getElementById('view-player').classList.add('hidden');
+  document.getElementById('view-main').classList.remove('hidden');
+}
+
+// ===== 收起/展开左侧播放列表 =====
+function toggleQueuePanel() {
+  const col = document.getElementById('player-cover-col');
+  const btnCollapse = document.getElementById('btn-collapse-queue');
+  const isCollapsed = col.classList.toggle('collapsed');
+  // 根据状态切换图标：收起时显示展开图标，展开时显示收起图标
+  btnCollapse.textContent = isCollapsed ? '⊞' : '⊟';
+  btnCollapse.title = isCollapsed ? '展开列表' : '收起列表';
+  // 切换后重新渲染标题（收起时补充「来自 xx」，展开时移除）
+  const rawTitle = state.title || '未在播放';
+  const shortTitle = rawTitle.length > 22 ? rawTitle.slice(0, 22) + '…' : rawTitle;
+  updateTrackTitle(shortTitle);
+}
+
+// ===== 工具 =====
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2,'0')}`;
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function showToast(msg, ms = 1800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), ms);
+}
+async function api(url, opts = {}) {
+  try {
+    const r = await fetch(url, opts);
+    return await r.json();
+  } catch { return { error: '网络错误' }; }
+}
+
+// 顶部栏曲名 + 收起状态下的「来自 xx」副标题
+function updateTrackTitle(shortTitle) {
+  const ctEl = document.getElementById('ctrl-track-title');
+  if (!ctEl) return;
+  const isCollapsed = document.getElementById('player-cover-col').classList.contains('collapsed');
+  if (isCollapsed && currentPlaylistName) {
+    ctEl.innerHTML = `${escHtml(shortTitle)}<span id="ctrl-track-from"> · 来自 ${escHtml(currentPlaylistName)}</span>`;
+  } else {
+    ctEl.textContent = shortTitle;
+  }
+}
+
+// artist 行统一更新：有 artist 标签用 artist，否则用当前歌单名，最后才用横线
+function updateArtistLine() {
+  const text = state.artist || currentPlaylistName || '—';
+  document.getElementById('main-now-artist').textContent = text;
+  const al = document.getElementById('track-artist-line');
+  if (al) al.textContent = text;
+}
+
+// ===== 拉取状态 =====
+async function fetchState() {
+  const data = await api('/api/state');
+  if (data.error) {
+    document.getElementById('status-dot').className = 'error';
+    return;
+  }
+  applyState(data);
+}
+
+function applyState(data) {
+  state = data;
+  const isPlaying = data.status === 'play';
+
+  // 状态点
+  document.getElementById('status-dot').className = isPlaying ? 'playing' : '';
+
+  // 顶栏迷你信息
+  document.getElementById('main-now-title').textContent  = data.title  || '未在播放';
+  document.getElementById('btn-open-player').textContent = isPlaying ? '⏸' : '▶';
+
+  // 顶部栏曲名（最多展22字）+ 收起状态下补充「来自 xx 播放列表」
+  const rawTitle = data.title || '未在播放';
+  const shortTitle = rawTitle.length > 22 ? rawTitle.slice(0, 22) + '…' : rawTitle;
+  const ctEl = document.getElementById('ctrl-track-title');
+  if (ctEl) updateTrackTitle(shortTitle);
+
+  // artist 行：有艺术家标签用艺术家，否则用歌单名，再没有才显示横线
+  updateArtistLine();
+
+  // 左侧色块：更新歌单名和背景色
+  updateCoverBlock();
+
+  // 进度（seek 操作后有静默窗口，忽略服务端的旧 seek 值，避免 UI 闪回）
+  const dur = Number(data.duration) || 0;
+  if (Date.now() > seekPendingUntil) {
+    seekOffset  = Number(data.seek) || 0;
+    seekFetchAt = Date.now();
+    updateProgress(seekOffset / 1000, dur);
+  }
+
+  // 音量
+  const vol = Number(data.volume) || 0;
+  document.getElementById('vol-fill').style.width  = `${vol}%`;
+  document.getElementById('vol-label').textContent = `${vol}%`;
+
+  // 播放按钮
+  document.getElementById('btn-play').textContent = isPlaying ? '⏸' : '▶';
+
+  // 单曲循环守护：防止 Volumio 曲目切换后自动重置 repeatSingle
+  guardSingleRepeat(data);
+
+  // 播放模式同步（冻结期内不同步，防止切换后被旧状态覆盖）
+  if (Date.now() > playModeFrozenUntil) {
+    const detectedMode = detectPlayMode(data);
+    if (detectedMode !== playModeIdx) applyPlayMode(detectedMode, true);
+  }
+}
+
+function updateProgress(seekSec, durSec) {
+  const ratio = durSec > 0 ? Math.min(1, seekSec / durSec) : 0;
+  const pct = (ratio * 100).toFixed(2);
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+  document.getElementById('progress-thumb').style.left  = `${pct}%`;
+  document.getElementById('time-current').textContent   = fmt(seekSec);
+  document.getElementById('time-total').textContent     = fmt(durSec);
+}
+
+function tickProgress() {
+  if (state.status !== 'play') return;
+  const elapsed = (Date.now() - seekFetchAt) / 1000;
+  updateProgress(seekOffset / 1000 + elapsed, Number(state.duration) || 0);
+}
+
+// ===== 歌单 =====
+async function fetchPlaylists() {
+  const data = await api('/api/playlists');
+  if (!Array.isArray(data)) return;
+  playlists = data;
+  renderPlaylists();
+}
+
+function renderPlaylists() {
+  const grid = document.getElementById('playlist-grid');
+  grid.innerHTML = '';
+  if (!playlists.length) {
+    grid.innerHTML = '<div style="color:#445;font-size:13px;grid-column:1/-1">暂无歌单</div>';
+    return;
+  }
+  // 小卡片色板（粉紫主题色系）
+  const PALETTE = [
+    'linear-gradient(135deg, #c084fc, #a855f7)',
+    'linear-gradient(135deg, #f472b6, #ec4899)',
+    'linear-gradient(135deg, #818cf8, #6366f1)',
+    'linear-gradient(135deg, #e879f9, #c026d3)',
+    'linear-gradient(135deg, #fb7185, #f43f5e)',
+    'linear-gradient(135deg, #7dd3fc, #818cf8)',
+    'linear-gradient(135deg, #a78bfa, #7c3aed)',
+    'linear-gradient(135deg, #f9a8d4, #ec4899)',
+    'linear-gradient(135deg, #6ee7b7, #818cf8)',
+    'linear-gradient(135deg, #fca5a5, #c084fc)',
+  ];
+  // 大卡片专属色（更饱满深邃）
+  const BIG_COLORS = {
+    '一年下朗读者': 'linear-gradient(145deg, #7c3aed, #4f46e5, #6d28d9)',
+    '一年下课本':   'linear-gradient(145deg, #be185d, #9d174d, #ec4899)',
+  };
+  // 指定哪些歌单显示为大卡片
+  const BIG_NAMES = new Set(['一年下朗读者', '一年下课本']);
+
+  let smallIdx = 0;
+  playlists.forEach((pl, i) => {
+    const name = pl.name || `歌单${i+1}`;
+    const isBig = BIG_NAMES.has(name);
+    const bg = isBig ? (BIG_COLORS[name] || PALETTE[i % PALETTE.length]) : PALETTE[smallIdx++ % PALETTE.length];
+    const isActive = name === currentPlaylistName;
+    const div = document.createElement('div');
+    div.className = 'pl-item' + (isBig ? ' big' : '') + (isActive ? ' active' : '');
+    div.dataset.name = name;
+    div.style.background = bg;
+    const firstChar = escHtml([...name][0] || '♪');
+    div.innerHTML = `
+      <span class="pl-playing-icon">♪</span>
+      <span class="pl-bigchar">${firstChar}</span>
+      <span class="pl-name">${escHtml(name)}</span>
+    `;
+    div.addEventListener('click', () => playPlaylist(name));
+    grid.appendChild(div);
+  });
+}
+
+// ===== 队列 =====
+async function fetchQueue() {
+  const data = await api('/api/queue');
+  const list = Array.isArray(data) ? data : (data.queue || []);
+  queueData = list;
+  renderQueue();
+}
+
+function renderQueue() {
+  const container = document.getElementById('queue-list');
+  const nameEl    = document.getElementById('queue-pl-name');
+  const countEl   = document.getElementById('queue-count');
+
+  // 若还未赋值歌单名，尝试从队列 uri 推断（格式：playlists/歌单名/文件名）
+  if (!currentPlaylistName && queueData.length) {
+    const uri = queueData[0].uri || '';
+    const m = uri.match(/^playlists\/([^/]+)\//);
+    if (m) {
+      currentPlaylistName = decodeURIComponent(m[1]);
+      lsSavePlaylist(currentPlaylistName); // 写入缓存
+      // uri 推断出歌单名后，同步刷新 artist 行（applyState 此时可能已先于 fetchQueue 执行）
+      updateArtistLine();
+    }
+  }
+
+  // 更新标题
+  const nameTextEl = document.getElementById('queue-pl-name-text');
+  if (nameTextEl) nameTextEl.textContent = `当前歌单：${currentPlaylistName || '—'}`;
+  countEl.textContent = queueData.length ? ` ${queueData.length} 首` : '';
+
+  if (!queueData.length) {
+    container.innerHTML = '<div style="color:#334;font-size:12px;padding:8px">队列为空</div>';
+    return;
+  }
+
+  const currentPos = Number(state.position ?? -1);
+  container.innerHTML = '';
+
+  // 按文件名自然排序（保留原始 position 用于播放指令）
+  const sorted = queueData
+    .map((track, origIdx) => ({ track, origIdx }))
+    .sort((a, b) => {
+      const nameA = (a.track.name || a.track.title || '').toLowerCase();
+      const nameB = (b.track.name || b.track.title || '').toLowerCase();
+      return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+  sorted.forEach(({ track, origIdx }, sortedIdx) => {
+    const i = origIdx; // 原始 position，用于 Volumio 播放指令
+    const isActive = i === currentPos;
+    const title  = escHtml(track.name   || track.title || `曲目 ${sortedIdx+1}`);
+    const artist = escHtml(track.artist || '');
+    const dur    = track.duration ? fmt(track.duration) : '';
+
+    const div = document.createElement('div');
+    div.className = 'queue-item' + (isActive ? ' active' : '');
+    div.innerHTML = `
+      <div class="queue-idx">
+        <span class="queue-idx-num">${sortedIdx+1}</span>
+        <span class="queue-playing-icon">▶</span>
+      </div>
+      <div class="queue-info">
+        <div class="queue-title">${title}</div>
+        ${artist ? `<div class="queue-artist">${artist}</div>` : ''}
+      </div>
+      ${dur ? `<div class="queue-dur">${dur}</div>` : ''}
+    `;
+    if (!isActive) {
+      div.addEventListener('click', () => playQueueItem(i));
+    }
+    // 自动滚动到当前播放条目（用户手动滚动后 QUEUE_SCROLL_IDLE ms 内跳过）
+    if (isActive && Date.now() - queueUserScrollAt > QUEUE_SCROLL_IDLE) {
+      requestAnimationFrame(() => div.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    }
+    container.appendChild(div);
+  });
+}
+
+async function playQueueItem(position) {
+  // 手动点击切曲：更新 lastKnownPosition，设冻结期，让守护不要回跳
+  lastKnownPosition = position;
+  manualJumpUntil = Date.now() + 5000; // 5 秒内守护静默
+  await sendCmd('play', { N: position });
+}
+
+// 更新左侧队列面板（state 变化时调用）
+function updateCoverBlock() {
+  renderQueue();
+}
+
+// ===== 控制 =====
+async function sendCmd(cmd, extra = {}) {
+  const params = new URLSearchParams(extra).toString();
+  const data = await api(`/api/cmd/${cmd}${params?'?'+params:''}`);
+  if (data.error) { showToast('⚠️ ' + data.error); return; }
+  setTimeout(fetchState, 300);
+}
+
+async function togglePlay() {
+  // 直接在顶栏也能触发播放/暂停
+  const cmd = state.status === 'play' ? 'pause' : 'play';
+  await sendCmd(cmd);
+}
+
+// toggleShuffle / toggleRepeat 已被 cyclePlayMode 取代，保留空函数防报错
+function toggleShuffle() { cyclePlayMode(); }
+function toggleRepeat()  { cyclePlayMode(); }
+
+async function playPlaylist(name) {
+  currentPlaylistName = name;
+  lsSavePlaylist(name);       // 写入缓存
+  updateArtistLine();         // 立即刷新两处 artist 行，不等 fetchState 回来
+  // 立即更新歌单列表 active 高亮
+  document.querySelectorAll('.pl-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.name === name);
+  });
+  showToast(`▶ ${name}`);
+  await api('/api/playlist/play', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+  // 歌单加载后拉一次队列
+  setTimeout(async () => { await fetchState(); await fetchQueue(); }, 800);
+}
+
+// ===== 进度条拖拽 =====
+(function() {
+  const wrap  = document.getElementById('progress-bar-wrap');
+  const fill  = document.getElementById('progress-fill');
+  const thumb = document.getElementById('progress-thumb');
+  let drag = false;
+
+  function setDragTransition(on) {
+    const v = on ? '' : 'none';
+    fill.style.transition  = v;
+    thumb.style.transition = v;
+  }
+
+  function seek(e) {
+    const rect = wrap.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const ratio = Math.max(0, Math.min(1, (cx - rect.left) / rect.width));
+    const dur = Number(state.duration) || 0;
+    const t = Math.floor(ratio * dur);
+    updateProgress(t, dur);            // 先即时更新 UI
+    seekOffset = t * 1000; seekFetchAt = Date.now();
+    seekPendingUntil = Date.now() + 3000; // 3 秒内忽略服务端 seek 回写
+    sendCmd('seek', { value: t });      // 再异步发指令（Volumio REST API 用 value 参数，单位：秒）
+  }
+
+  function startDrag(e) {
+    drag = true;
+    setDragTransition(false);        // 拖动期间关闭 transition，滑块跟手
+    seek(e);
+  }
+  function endDrag() {
+    if (!drag) return;
+    drag = false;
+    setDragTransition(true);         // 松手后恢复 transition
+  }
+
+  wrap.addEventListener('mousedown',  startDrag);
+  wrap.addEventListener('touchstart', startDrag, {passive:true});
+  window.addEventListener('mousemove',  e => { if(drag) seek(e); });
+  window.addEventListener('touchmove',  e => { if(drag) seek(e); }, {passive:true});
+  window.addEventListener('mouseup',   endDrag);
+  window.addEventListener('touchend',  endDrag);
+})();
+
+// ===== 音量条拖拽 =====
+(function() {
+  const wrap = document.getElementById('vol-bar-wrap');
+  let drag = false;
+  async function setVol(e) {
+    const rect = wrap.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const vol = Math.round(Math.max(0, Math.min(1, (cx-rect.left)/rect.width)) * 100);
+    document.getElementById('vol-fill').style.width  = `${vol}%`;
+    document.getElementById('vol-label').textContent = `${vol}%`;
+    await api('/api/volume', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({volume:vol})
+    });
+  }
+  wrap.addEventListener('mousedown',  e => { drag=true; setVol(e); });
+  wrap.addEventListener('touchstart', e => { drag=true; setVol(e); }, {passive:true});
+  window.addEventListener('mousemove',  e => { if(drag) setVol(e); });
+  window.addEventListener('touchmove',  e => { if(drag) setVol(e); }, {passive:true});
+  window.addEventListener('mouseup',   () => drag=false);
+  window.addEventListener('touchend',  () => drag=false);
+})();
+
+// ===== 键盘 =====
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code==='Space')       { e.preventDefault(); togglePlay(); }
+  else if (e.code==='ArrowRight') sendCmd('next');
+  else if (e.code==='ArrowLeft')  sendCmd('prev');
+  else if (e.code==='ArrowUp')    sendCmd('volume', {volume: Math.min(100,(Number(state.volume)||50)+10)});
+  else if (e.code==='ArrowDown')  sendCmd('volume', {volume: Math.max(0,  (Number(state.volume)||50)-10)});
+  else if (e.code==='Escape')     closePlayer();
+});
+
+// ===== 队列列表手动滚动检测 =====
+// 用户触摸/鼠标滚动 queue-list 时更新时间戳，在此之后 QUEUE_SCROLL_IDLE ms 内禁止自动定位
+(function() {
+  // DOM 在 init 之前已存在，直接绑定
+  const queueEl = document.getElementById('queue-list');
+  let scrollTimer = null;
+  function onUserScroll() {
+    queueUserScrollAt = Date.now();
+  }
+  queueEl.addEventListener('wheel',      onUserScroll, { passive: true });
+  queueEl.addEventListener('touchstart', onUserScroll, { passive: true });
+  queueEl.addEventListener('touchmove',  onUserScroll, { passive: true });
+  // 鼠标拖动滚动条也要捕获
+  queueEl.addEventListener('mousedown',  onUserScroll, { passive: true });
+})();
+
+// ===== 启动 =====
+async function init() {
+  // 从缓存恢复播放模式（silent=true，不弹 toast 也不持久化）
+  applyPlayMode(lsLoadMode(), true);
+  // 若有缓存的歌单名，先渲染 artist 行，不等 fetchState 回来
+  if (currentPlaylistName) updateArtistLine();
+  await Promise.all([fetchState(), fetchPlaylists(), fetchQueue()]);
+  setInterval(fetchState, 2000);
+  // 每 10 秒刷新一次队列（歌单切换后同步）
+  setInterval(fetchQueue, 10000);
+  setInterval(tickProgress, 1000);
+  openPlayer();
+}
+init();
+</script>
+</body>
+</html>
